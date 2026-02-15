@@ -54,3 +54,7 @@ grafana-data/
 # Temporary files
 tmp/
 temp/
+
+
+*/.gradle/
+*/build/
