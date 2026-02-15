@@ -1,0 +1,42 @@
+services:
+  service-a:
+    build:
+      context: ./service-a
+      dockerfile: Dockerfile
+    container_name: service-a
+    environment:
+      - SERVICE_B_URL=http://service-b:8080
+      - SCENARIO=${SCENARIO:-1}
+      - OTEL_SERVICE_NAME=delivery-sender
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+      - OTEL_METRIC_EXPORT_INTERVAL=1000
+      - OTEL_LOGS_EXPORTER=none
+    ports:
+      - "10001:8080"
+    labels:
+      - "platform=distributed-system-platform"
+    networks:
+      - platform-network
+
+  service-b:
+    build:
+      context: ./service-b
+      dockerfile: Dockerfile
+    container_name: service-b
+    environment:
+      - SCENARIO=${SCENARIO:-1}
+      - OTEL_SERVICE_NAME=delivery-receiver
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318
+      - OTEL_METRIC_EXPORT_INTERVAL=1000
+      - OTEL_LOGS_EXPORTER=none
+    ports:
+      - "10002:8080"
+    labels:
+      - "platform=distributed-system-platform"
+    networks:
+      - platform-network
+
+networks:
+  platform-network:
+    external: true
+    name: platform-net
